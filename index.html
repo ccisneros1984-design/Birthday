@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gabriel & Christopher — Birthday Wish Portal</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#101b3a;
+      --card:rgba(255,255,255,.08);
+      --card2:rgba(255,255,255,.12);
+      --text:#eaf0ff;
+      --muted:rgba(234,240,255,.75);
+      --border:rgba(255,255,255,.18);
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      --good:#55efc4;
+      --warn:#ffeaa7;
+      --bad:#ff7675;
+      --accent:#74b9ff;
+      --accent2:#a29bfe;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(116,185,255,.22), transparent 60%),
+        radial-gradient(900px 700px at 90% 20%, rgba(162,155,254,.18), transparent 55%),
+        radial-gradient(1000px 800px at 60% 100%, rgba(85,239,196,.12), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    .sparkle{
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 80%, rgba(255,234,167,.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 25%, rgba(162,155,254,.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 90% 70%, rgba(116,185,255,.35) 0 2px, transparent 3px);
+      background-size: 320px 320px;
+      animation: drift 14s linear infinite;
+      opacity:.8;
+    }
+    @keyframes drift{ from{transform:translateY(0)} to{transform:translateY(-80px)} }
+
+    .wrap{
+      position:relative; z-index:1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom: 14px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:46px;height:46px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(116,185,255,.9), rgba(162,155,254,.9));
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      font-size:22px;
+    }
+    .title h1{
+      font-size: 20px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .title p{
+      margin:3px 0 0;
+      color:var(--muted);
+      font-size: 13px;
+    }
+
+    .pillbar{
+      display:flex; gap:8px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      padding:7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      user-select:none;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column; align-items:flex-start}
+      .pillbar{justify-content:flex-start}
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .card .hd{
+      padding: 16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), transparent);
+    }
+    .card .hd h2{
+      margin:0;
+      font-size: 16px;
+    }
+    .card .hd p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size: 13px;
+      line-height:1.35;
+    }
+    .card .bd{ padding: 16px; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px){
+      .row{grid-template-columns:1fr}
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(10,14,25,.45);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{min-height: 92px; resize: vertical}
+    input::placeholder, textarea::placeholder{color: rgba(234,240,255,.45)}
+
+    .seg{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .seg button{
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:600;
+      transition: transform .05s ease, background .2s ease, border .2s ease;
+    }
+    .seg button:active{transform: scale(.98)}
+    .seg button.active{
+      background: rgba(116,185,255,.18);
+      border-color: rgba(116,185,255,.35);
+      box-shadow: 0 10px 26px rgba(116,185,255,.15);
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+      line-height:1.35;
+    }
+
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin: 10px 0 14px;
+    }
+    .tab{
+      flex:1;
+      min-width: 170px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center;
+      font-weight: 700;
+    }
+    .tab small{color:var(--muted); font-weight:600}
+    .tab.active{
+      background: rgba(162,155,254,.16);
+      border-color: rgba(162,155,254,.36);
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top: 10px;
+    }
+
+    .item{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      padding: 12px;
+    }
+
+    .itemTop{
+      display:flex; gap:10px; align-items:flex-start; justify-content:space-between;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.10);
+      font-size: 12px;
+      color: var(--muted);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .badge b{color:var(--text)}
+    .badge .dot{
+      width:9px;height:9px;border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(116,185,255,.15);
+    }
+    .badge.high .dot{background: var(--good); box-shadow: 0 0 0 4px rgba(85,239,196,.16)}
+    .badge.mid .dot{background: var(--warn); box-shadow: 0 0 0 4px rgba(255,234,167,.16)}
+    .badge.low .dot{background: var(--bad); box-shadow: 0 0 0 4px rgba(255,118,117,.16)}
+
+    .itemTitle{
+      margin:0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing:.15px;
+      line-height:1.25;
+    }
+    .itemMeta{
+      margin:6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.35;
+      word-break: break-word;
+    }
+
+    .actions{
+      display:flex; gap:8px;
+    }
+    .iconBtn{
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:800;
+      line-height:1;
+    }
+
+    .btnRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 14px;
+    }
+    .btn{
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 16px;
+      cursor:pointer;
+      font-weight: 800;
+      letter-spacing:.2px;
+      transition: transform .05s ease, background .2s ease, border .2s ease;
+    }
+    .btn:active{transform: scale(.98)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(116,185,255,.95), rgba(162,155,254,.9));
+      border-color: rgba(255,255,255,.20);
+      color: #071022;
+    }
+    .btn.ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.16);
+      color: var(--text);
+    }
+
+    .mini{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height:1.4;
+    }
+
+    .rightStats{
+      display:grid;
+      gap:12px;
+    }
+    .stat{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat h3{
+      margin:0 0 8px;
+      font-size: 14px;
+    }
+    .kpis{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .kpi{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,.06);
+    }
+    .kpi .n{
+      font-size: 22px;
+      font-weight: 900;
+      margin:0;
+    }
+    .kpi .t{
+      margin:4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .preview{
+      white-space:pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height:1.35;
+      color: rgba(234,240,255,.9);
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(0,0,0,.12);
+      max-height: 280px;
+      overflow:auto;
+    }
+
+    .success{
+      display:none;
+      padding: 18px;
+      border-radius: var(--radius);
+      border:1px solid rgba(85,239,196,.28);
+      background: rgba(85,239,196,.10);
+      margin-top: 14px;
+    }
+    .success h3{margin:0 0 6px}
+
+    .warnBox{
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border:1px solid rgba(255,234,167,.28);
+      background: rgba(255,234,167,.08);
+      color: rgba(255,255,255,.92);
+      display:none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sparkle"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">🎁</div>
+        <div class="title">
+          <h1>Gabriel & Christopher — Birthday Wish Portal</h1>
+          <p>Pick your name, add gift wishes and activity ideas, then email the list.</p>
+        </div>
+      </div>
+
+      <div class="pillbar">
+        <div class="pill">✨ Kid-friendly</div>
+        <div class="pill">📧 Prefills email</div>
+        <div class="pill">💾 Saves on device</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="hd">
+          <h2>Make your birthday list</h2>
+          <p>Add as many items as you want. Use priority so parents know what matters most.</p>
+        </div>
+
+        <div class="bd">
+          <div class="row">
+            <div>
+              <label>Who is making this list?</label>
+              <div class="seg" id="kidSeg">
+                <button type="button" class="active" data-kid="Gabriel">Gabriel</button>
+                <button type="button" data-kid="Christopher">Christopher</button>
+              </div>
+              <div class="hint">Tip: if you share the device, switch your name before adding items.</div>
+            </div>
+
+            <div>
+              <label>Today’s date</label>
+              <input id="today" type="text" readonly />
+              <div class="hint">This auto-fills.</div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active" id="tabGift" role="button" tabindex="0">
+              <span>🎁 Gifts</span> <small>Add items</small>
+            </div>
+            <div class="tab" id="tabAct" role="button" tabindex="0">
+              <span>🎟️ Activities</span> <small>Add experiences</small>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label id="nameLabel">Gift name</label>
+              <input id="wishName" type="text" placeholder="Example: LEGO set / controller / sneakers" />
+            </div>
+            <div>
+              <label>Priority</label>
+              <select id="priority">
+                <option value="High">High (I REALLY want this)</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low (Nice to have)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label id="linkLabel">Link (optional)</label>
+              <input id="wishLink" type="url" placeholder="Paste a link (Amazon, Target, etc.)" />
+              <div class="hint">No link? Leave it blank.</div>
+            </div>
+            <div>
+              <label id="priceLabel">Price guess (optional)</label>
+              <input id="wishPrice" type="text" placeholder="Example: $25–$40" />
+              <div class="hint">Helps with budgeting.</div>
+            </div>
+          </div>
+
+          <div>
+            <label>Notes (optional)</label>
+            <textarea id="wishNotes" placeholder="Color, size, why you want it, what it’s for, etc."></textarea>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label>Photo (optional)</label>
+              <input id="wishPhoto" type="file" accept="image/*" />
+              <div class="hint">Photos stay on this device. (Email drafts can’t attach files automatically.)</div>
+            </div>
+            <div class="btnRow" style="align-items:flex-end;">
+              <button class="btn" type="button" id="addBtn">➕ Add to list</button>
+              <button class="btn ghost" type="button" id="clearBtn">Clear fields</button>
+            </div>
+          </div>
+
+          <div class="warnBox" id="mailtoWarn">
+            Heads up: your email app will open with everything filled out. You still need to tap <b>Send</b>.
+          </div>
+
+          <hr style="border:0;border-top:1px solid rgba(255,255,255,.10); margin: 16px 0;">
+
+          <div class="btnRow">
+            <button class="btn primary" type="button" id="submitBtn">📧 Email my birthday wishes</button>
+            <button class="btn" type="button" id="downloadBtn">⬇️ Download my list (JSON)</button>
+            <button class="btn ghost" type="button" id="printBtn">🖨️ Print</button>
+          </div>
+
+          <div class="mini">
+            <b>Email button:</b> opens an email draft addressed to
+            <b>ccisneros1984@gmail.com</b> and <b>carbrieljon@gmail.com</b>,
+            with subject + body prefilled.
+          </div>
+
+          <div class="success" id="successBox">
+            <h3>✅ Ready to send</h3>
+            <div id="successText" class="hint"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="rightStats">
+        <div class="stat">
+          <h3>Live stats</h3>
+          <div class="kpis">
+            <div class="kpi">
+              <p class="n" id="giftCount">0</p>
+              <p class="t">Gift wishes</p>
+            </div>
+            <div class="kpi">
+              <p class="n" id="actCount">0</p>
+              <p class="t">Activity wishes</p>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:10px;">
+            Switch names to manage each kid’s list separately.
+          </div>
+        </div>
+
+        <div class="stat">
+          <h3 id="listTitle">Gabriel’s list</h3>
+          <div class="hint">Tap ✏️ to edit or 🗑️ to remove an item.</div>
+          <div class="list" id="list"></div>
+        </div>
+
+        <div class="stat">
+          <h3>Preview (email body)</h3>
+          <div class="preview" id="preview"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const EMAIL_TO = "ccisneros1984@gmail.com,carbrieljon@gmail.com";
+
+    const state = {
+      activeKid: "Gabriel",
+      mode: "gift",
+      data: {
+        Gabriel: { gifts: [], activities: [] },
+        Christopher: { gifts: [], activities: [] }
+      }
+    };
+
+    const KEY = "birthdayWishPortal_v1";
+
+    function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+
+    function save(){
+      localStorage.setItem(KEY, JSON.stringify(state.data));
+    }
+
+    function load(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(raw){
+          const parsed = JSON.parse(raw);
+          if(parsed?.Gabriel && parsed?.Christopher){
+            state.data = parsed;
+          }
+        }
+      }catch(e){}
+    }
+
+    function fmtDate(d){
+      const opts = { year:"numeric", month:"long", day:"numeric" };
+      return d.toLocaleDateString(undefined, opts);
+    }
+
+    function priorityClass(p){
+      if(p === "High") return "high";
+      if(p === "Medium") return "mid";
+      return "low";
+    }
+
+    function modeLabels(){
+      const isGift = state.mode === "gift";
+      document.getElementById("nameLabel").textContent = isGift ? "Gift name" : "Activity name";
+      document.getElementById("linkLabel").textContent = isGift ? "Link (optional)" : "Link / place (optional)";
+      document.getElementById("priceLabel").textContent = isGift ? "Price guess (optional)" : "Cost guess (optional)";
+      document.getElementById("wishName").placeholder = isGift
+        ? "Example: LEGO set / controller / sneakers"
+        : "Example: Disneyland / movie night / trampoline park";
+    }
+
+    function updateStats(){
+      document.getElementById("giftCount").textContent = state.data[state.activeKid].gifts.length;
+      document.getElementById("actCount").textContent = state.data[state.activeKid].activities.length;
+      document.getElementById("listTitle").textContent = `${state.activeKid}’s list`;
+    }
+
+    function toParentPreview(){
+      const kid = state.activeKid;
+      const d = state.data[kid];
+      const lines = [];
+      lines.push(`Birthday Wish List — ${kid}`);
+      lines.push(`Updated: ${document.getElementById("today").value}`);
+      lines.push("");
+      lines.push("🎁 Gifts:");
+      if(d.gifts.length === 0) lines.push("  (none yet)");
+      d.gifts.forEach((x,i)=>{
+        lines.push(`  ${i+1}. ${x.name} — Priority: ${x.priority}${x.price ? " — " + x.price : ""}`);
+        if(x.link) lines.push(`     Link: ${x.link}`);
+        if(x.notes) lines.push(`     Notes: ${x.notes}`);
+      });
+      lines.push("");
+      lines.push("🎟️ Activities:");
+      if(d.activities.length === 0) lines.push("  (none yet)");
+      d.activities.forEach((x,i)=>{
+        lines.push(`  ${i+1}. ${x.name} — Priority: ${x.priority}${x.price ? " — " + x.price : ""}`);
+        if(x.link) lines.push(`     Link/Place: ${x.link}`);
+        if(x.notes) lines.push(`     Notes: ${x.notes}`);
+      });
+      return lines.join("\\n");
+    }
+
+    function renderList(){
+      const listEl = document.getElementById("list");
+      listEl.innerHTML = "";
+
+      const kidData = state.data[state.activeKid];
+      const all = [
+        ...kidData.gifts.map(x => ({...x, type:"Gift"})),
+        ...kidData.activities.map(x => ({...x, type:"Activity"}))
+      ].sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+
+      if(all.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "item";
+        empty.innerHTML = `<div class="itemTop">
+          <div>
+            <p class="itemTitle">No wishes yet</p>
+            <p class="itemMeta">Add a gift or activity using the form.</p>
+          </div>
+        </div>`;
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for(const item of all){
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const badgeCls = priorityClass(item.priority);
+        div.innerHTML = `
+          <div class="itemTop">
+            <div>
+              <span class="badge ${badgeCls}">
+                <span class="dot"></span>
+                <b>${item.type}</b> • ${item.priority}
+              </span>
+              <p class="itemTitle">${escapeHtml(item.name)}</p>
+              <p class="itemMeta">
+                ${item.price ? `💰 ${escapeHtml(item.price)}<br>` : ""}
+                ${item.link ? `🔗 ${escapeHtml(item.link)}<br>` : ""}
+                ${item.notes ? `📝 ${escapeHtml(item.notes)}<br>` : ""}
+                ${item.photoName ? `📷 Photo: ${escapeHtml(item.photoName)}` : ""}
+              </p>
+            </div>
+            <div class="actions">
+              <button class="iconBtn" title="Edit" data-edit="${item.id}">✏️</button>
+              <button class="iconBtn" title="Delete" data-del="${item.id}">🗑️</button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(div);
+      }
+
+      listEl.querySelectorAll("[data-del]").forEach(btn=>{
+        btn.addEventListener("click", ()=> deleteItem(btn.dataset.del));
+      });
+      listEl.querySelectorAll("[data-edit]").forEach(btn=>{
+        btn.addEventListener("click", ()=> editItem(btn.dataset.edit));
+      });
+    }
+
+    function escapeHtml(s){
+      return String(s||"")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function deleteItem(id){
+      const kid = state.activeKid;
+      const g = state.data[kid].gifts;
+      const a = state.data[kid].activities;
+
+      const gi = g.findIndex(x=>x.id===id);
+      if(gi>=0) g.splice(gi,1);
+
+      const ai = a.findIndex(x=>x.id===id);
+      if(ai>=0) a.splice(ai,1);
+
+      save();
+      refreshUI();
+    }
+
+    function editItem(id){
+      const kid = state.activeKid;
+      const g = state.data[kid].gifts;
+      const a = state.data[kid].activities;
+
+      let item = g.find(x=>x.id===id);
+      let type = "gift";
+      if(!item){
+        item = a.find(x=>x.id===id);
+        type = "activity";
+      }
+      if(!item) return;
+
+      setMode(type);
+
+      document.getElementById("wishName").value = item.name || "";
+      document.getElementById("priority").value = item.priority || "Medium";
+      document.getElementById("wishLink").value = item.link || "";
+      document.getElementById("wishPrice").value = item.price || "";
+      document.getElementById("wishNotes").value = item.notes || "";
+      document.getElementById("wishPhoto").value = "";
+
+      const addBtn = document.getElementById("addBtn");
+      addBtn.textContent = "💾 Save changes";
+      addBtn.dataset.editing = id;
+
+      document.getElementById("successBox").style.display = "none";
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    async function readPhotoMeta(file){
+      if(!file) return { photoName:"", photoDataUrl:"" };
+      return new Promise((resolve)=>{
+        const reader = new FileReader();
+        reader.onload = () => resolve({ photoName:file.name, photoDataUrl: reader.result });
+        reader.onerror = () => resolve({ photoName:file.name, photoDataUrl:"" });
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function clearFields(){
+      document.getElementById("wishName").value = "";
+      document.getElementById("priority").value = "Medium";
+      document.getElementById("wishLink").value = "";
+      document.getElementById("wishPrice").value = "";
+      document.getElementById("wishNotes").value = "";
+      document.getElementById("wishPhoto").value = "";
+
+      const addBtn = document.getElementById("addBtn");
+      addBtn.textContent = "➕ Add to list";
+      delete addBtn.dataset.editing;
+    }
+
+    function setKid(name){
+      state.activeKid = name;
+      document.querySelectorAll("#kidSeg button").forEach(b=>{
+        b.classList.toggle("active", b.dataset.kid === name);
+      });
+      refreshUI();
+    }
+
+    function setMode(mode){
+      state.mode = mode;
+      document.getElementById("tabGift").classList.toggle("active", mode==="gift");
+      document.getElementById("tabAct").classList.toggle("active", mode==="activity");
+      modeLabels();
+    }
+
+    async function addOrSave(){
+      const name = document.getElementById("wishName").value.trim();
+      const priority = document.getElementById("priority").value;
+      const link = document.getElementById("wishLink").value.trim();
+      const price = document.getElementById("wishPrice").value.trim();
+      const notes = document.getElementById("wishNotes").value.trim();
+      const file = document.getElementById("wishPhoto").files?.[0] || null;
+
+      if(!name){
+        alert("Please enter a name for the wish 🙂");
+        return;
+      }
+
+      const photoMeta = await readPhotoMeta(file);
+
+      const kid = state.activeKid;
+      const editingId = document.getElementById("addBtn").dataset.editing;
+
+      if(editingId){
+        const targetArr = state.mode === "gift" ? state.data[kid].gifts : state.data[kid].activities;
+        const idx = targetArr.findIndex(x=>x.id===editingId);
+        if(idx >= 0){
+          targetArr[idx] = {
+            ...targetArr[idx],
+            name, priority, link, price, notes,
+            photoName: photoMeta.photoName ? photoMeta.photoName : targetArr[idx].photoName,
+            photoDataUrl: photoMeta.photoDataUrl ? photoMeta.photoDataUrl : targetArr[idx].photoDataUrl
+          };
+        } else {
+          targetArr.push({
+            id: uid(), name, priority, link, price, notes,
+            photoName: photoMeta.photoName || "",
+            photoDataUrl: photoMeta.photoDataUrl || "",
+            createdAt: Date.now()
+          });
+        }
+      } else {
+        const payload = {
+          id: uid(),
+          name, priority, link, price, notes,
+          photoName: photoMeta.photoName || "",
+          photoDataUrl: photoMeta.photoDataUrl || "",
+          createdAt: Date.now()
+        };
+        if(state.mode === "gift") state.data[kid].gifts.push(payload);
+        else state.data[kid].activities.push(payload);
+      }
+
+      save();
+      clearFields();
+      refreshUI();
+    }
+
+    function submit(){
+      const kid = state.activeKid;
+      const total =
+        state.data[kid].gifts.length +
+        state.data[kid].activities.length;
+
+      const subject = `🎂 ${kid}'s Birthday Wish List (${total} items)`;
+      const body = toParentPreview();
+
+      const mailtoUrl =
+        `mailto:${encodeURIComponent(EMAIL_TO)}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+      document.getElementById("mailtoWarn").style.display = "block";
+
+      const box = document.getElementById("successBox");
+      const txt = document.getElementById("successText");
+      box.style.display = "block";
+      txt.textContent = `Opened an email draft addressed to ${EMAIL_TO}. Tap Send to deliver it.`;
+
+      window.location.href = mailtoUrl;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function download(){
+      const kid = state.activeKid;
+      const out = { kid, updated: new Date().toISOString(), ...state.data[kid] };
+
+      const blob = new Blob([JSON.stringify(out, null, 2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${kid}-birthday-wishes.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 800);
+    }
+
+    function refreshUI(){
+      updateStats();
+      renderList();
+      document.getElementById("preview").textContent = toParentPreview();
+    }
+
+    load();
+    document.getElementById("today").value = fmtDate(new Date());
+    modeLabels();
+    refreshUI();
+
+    document.querySelectorAll("#kidSeg button").forEach(btn=>{
+      btn.addEventListener("click", ()=> setKid(btn.dataset.kid));
+    });
+
+    document.getElementById("tabGift").addEventListener("click", ()=> setMode("gift"));
+    document.getElementById("tabAct").addEventListener("click", ()=> setMode("activity"));
+
+    document.getElementById("addBtn").addEventListener("click", addOrSave);
+    document.getElementById("clearBtn").addEventListener("click", clearFields);
+    document.getElementById("submitBtn").addEventListener("click", submit);
+    document.getElementById("downloadBtn").addEventListener("click", download);
+    document.getElementById("printBtn").addEventListener("click", ()=> window.print());
+
+    ["tabGift","tabAct"].forEach(id=>{
+      const el = document.getElementById(id);
+      el.addEventListener("keydown", (e)=>{
+        if(e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          el.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
